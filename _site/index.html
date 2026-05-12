@@ -51,7 +51,7 @@
 
 <script type="text/babel">
 // --- APP METADATA ---
-const APP_VERSION = '1.10.12';  // Semantic version: major.minor.patch
+const APP_VERSION = '1.11.0';  // Semantic version: major.minor.patch
 
 // APP_CONFIG: Receives values from backend via getAppConfig()
 // These are fallback defaults - actual values loaded from Script Properties
@@ -27686,15 +27686,7 @@ window.importCapwatchZip = async function(file, onProgress) {
               <div className="spinner mb-4"></div>
               <h2 className="text-xl font-bold text-slate-800">Loading {window.APP_CONFIG?.appShortName || APP_SHORT_NAME} <span className="text-xs font-normal bg-green-600 text-white px-1.5 py-0.5 rounded ml-1">PREVIEW</span>...</h2>
               <p className="text-slate-500 mt-2 text-sm">{loadingStatus}</p>
-  
-            {showZipImportModal && (
-              <ZipImportModal
-                isOpen={showZipImportModal}
-                onImport={handleZipImport}
-                onClose={null}
-              />
-            )}
-          </div>
+            </div>
           );
         }
         
@@ -27794,7 +27786,8 @@ window.importCapwatchZip = async function(file, onProgress) {
                       {tab.label}
                     </button>
                   ))}
-                                  <button
+
+                  <button
                     onClick={() => {
                       setShowZipImportModal(true);
                       setIsNavOpen(false);
@@ -28013,6 +28006,14 @@ window.importCapwatchZip = async function(file, onProgress) {
                 member={selectedMemberProfile}
                 dataService={dataService}
                 allQualifications={dataService.getAllESAchievements ? dataService.getAllESAchievements() : []}
+              />
+            )}
+
+            {showZipImportModal && (
+              <ZipImportModal
+                isOpen={showZipImportModal}
+                onImport={handleZipImport}
+                onClose={null}
               />
             )}
           </div>

@@ -32,6 +32,30 @@ The preview runs entirely in your browser — no data is uploaded to any server.
 
 > **Note:** The preview version is read-only and does not include data sync, feedback submission, or other features that require a Google Apps Script backend. For the full experience, follow the setup instructions below.
 
+
+## Deploying Natively to Netlify (No Google Apps Script)
+
+This repository already includes a **browser-only preview architecture** that runs without Apps Script.
+You can deploy it directly to Netlify as a static site:
+
+1. Connect this repo to Netlify
+2. Netlify will detect `netlify.toml` automatically
+3. Build command: `bash offline/build-preview.sh`
+4. Publish directory: `_site`
+
+What this mode supports:
+- ZIP import of CAPWATCH exports
+- Local browser persistence via IndexedDB
+- Dashboards, filtering, reports, and exports
+
+What this mode does **not** support (Apps Script-only):
+- Google Drive sync
+- Script Properties configuration
+- Trigger-based automation
+- Backend issue submission or CAP API automation
+
+> In Netlify mode, data remains client-side in the user's browser unless they manually export/share it.
+
 ## Screenshots
 
 ### Home Dashboard

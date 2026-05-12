@@ -1206,7 +1206,7 @@ function getRosterCountsByUnit() {
     // Filter: Wing = MI, Unit between 001-800
     const wing = (row.Wing || '').toUpperCase().trim();
     const unit = (row.Unit || '').trim().padStart(3, '0');
-    const unitNum = parseInt(unit);
+    const unitNum = Number.parseInt(unit, 10);
 
     if (wing !== 'MI' || unitNum < 1 || unitNum > 800) continue;
 
@@ -1219,8 +1219,8 @@ function getRosterCountsByUnit() {
     if (cntDate) {
       const parts = cntDate.split('/');
       if (parts.length === 3) {
-        const rowMonth = parseInt(parts[0]);
-        const rowYear = parseInt(parts[2]);
+        const rowMonth = Number.parseInt(parts[0], 10);
+        const rowYear = Number.parseInt(parts[2], 10);
         // Accept current month or previous month
         const isCurrentPeriod = (rowYear === currentYear && (rowMonth === currentMonth || rowMonth === currentMonth - 1)) ||
                                 (rowMonth === 12 && rowYear === currentYear - 1 && currentMonth === 1);
@@ -1234,7 +1234,7 @@ function getRosterCountsByUnit() {
 
     // Sum quantity for this unit
     const unitKey = 'MI-' + unit;
-    const quantity = parseInt(row.Quantity) || 0;
+    const quantity = Number.parseInt(row.Quantity, 10) || 0;
 
     if (!rosterCounts[unitKey]) {
       rosterCounts[unitKey] = 0;
@@ -1258,15 +1258,22 @@ function parseCSVRowToArray(line) {
   for (let i = 0; i < line.length; i++) {
     const char = line[i];
     if (char === '"') {
-      inQuotes = !inQuotes;
+      const nextChar = line[i + 1];
+      // Handle escaped quote ("") inside quoted field
+      if (inQuotes && nextChar === '"') {
+        currentVal += '"';
+        i++; // Skip the second quote
+      } else {
+        inQuotes = !inQuotes;
+      }
     } else if (char === ',' && !inQuotes) {
-      values.push(currentVal.trim().replace(/^"|"$/g, ''));
+      values.push(currentVal.trim());
       currentVal = '';
     } else {
       currentVal += char;
     }
   }
-  values.push(currentVal.trim().replace(/^"|"$/g, ''));
+  values.push(currentVal.trim());
   return values;
 }
 
@@ -1344,7 +1351,7 @@ function getGoogleWorkspaceMetrics() {
       if (!matches || matches.length === 0) return;
 
       const unitKey = matches[matches.length - 1].toUpperCase(); // Last match is the unit
-      const unitNum = parseInt(unitKey.split('-')[1]);
+      const unitNum = Number.parseInt(unitKey.split('-')[1], 10);
 
       // Filter to units 001-800
       if (unitNum < 1 || unitNum > 800) return;
@@ -1423,14 +1430,14 @@ function getGoogleWorkspaceMetrics() {
             // Check for Gmail activity
             const params = report.parameters || [];
             const gmailParam = params.find(p => p.name === 'gmail:num_emails_sent');
-            if (gmailParam && (parseInt(gmailParam.intValue || gmailParam.stringValue || '0') > 0)) {
+            if (gmailParam && (Number.parseInt(gmailParam.intValue || gmailParam.stringValue || '0', 10) > 0)) {
               userData.hasGmailActivity = true;
               unitMetrics[unitKey].gmailActive++;
             }
 
             // Check for Drive activity
             const driveParam = params.find(p => p.name === 'drive:num_items_edited');
-            if (driveParam && (parseInt(driveParam.intValue || driveParam.stringValue || '0') > 0)) {
+            if (driveParam && (Number.parseInt(driveParam.intValue || driveParam.stringValue || '0', 10) > 0)) {
               userData.hasDriveActivity = true;
               unitMetrics[unitKey].driveActive++;
             }
@@ -1937,4 +1944,3 @@ function setupCapwatchTrigger() {
 
   Logger.log('Created daily trigger for downloadAndSync at 4 AM Eastern (3 AM CST)');
 }
-
